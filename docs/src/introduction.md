@@ -1,11 +1,44 @@
 # Introduction
 
-**Welcome to Patina** - a pure Rust project dedicated to evolving and modernizing UEFI firmware with a strong focus on
-security, performance, and reliability. This book serves as high-level documentation for developers and platform
-owners working with or contributing to Patina.
+**Welcome to Patina** - a pure Rust project dedicated to evolving and modernizing UEFI system firmware with a strong focus on security, performance, and reliability. This book serves as high-level documentation for developers and platform owners working with or contributing to Patina.
 
-To put it simply, Patina is a [UEFI spec](https://uefi.org/specifications) compliant pure Rust DXE Core with an
-interface for writing monolithically compiled [Patina components](component/getting_started.md) (drivers) using a
+Patina has a number of distinct parts and functionality.  
+* __Patina Core__ is a system firmware core written in Rust with an extensibility interface for adding [Patina components](component/getting_started.md).
+
+  * __Patina Components__ are platform configured plug-ins with functionality that may change system hardware or software state and/or may produce [Patina services](services/getting_started.md). The Patina project has an expanding list of components but components can come from other places.
+
+  * __Patina Services__ provide a way to share functionality with other components to use and allow for a system with greater capability than that which is only defined in the core.
+
+* __Patina Dxe Core__ 
+
+As of Oct 2025, the Patina core is leveraged by the Patina DXE core to fulfill the responsibilities of the DXE core and the DXE phase in a traditional [UEFI spec](https://uefi.org/specifications) defined boot process.  Over time the Patina core  
+
+```mermaid
+flowchart TD
+ subgraph Service["Services (1..N)"]
+    direction TB
+        internal2["Service"]
+        internalN["Service"]
+  end
+ subgraph Components["Components (1..N)"]
+    direction TB
+        plugin2["Component"]
+        pluginN["Component"]
+  end
+    consumer_bin["Platform Patina DXE Core (binary)"] -- uses --> patina_core["patina_dxe_core"]
+    consumer_bin -. optionally uses .-> plugin_crates
+    patina_core -- uses --> internal_crates
+    patina_core -. depends on .-> patina_sdk["patina (SDK crate)"]
+    plugin2 -. depends on .-> patina_sdk
+    pluginN -. depends on .-> patina_sdk
+    internal2 -. depends on .-> patina_sdk
+    internalN -. depends on .-> patina_sdk
+```
+
+
+
+These components are independently dispatched during the boot process by the core.
+Patina that can be disptached using a
 dependency injection model. It should be noted that Patina takes a more opinionated stance on some implementation
 details to provide a more secure runtime, so we are not fully PI spec compliant. Due to this, there are some key
 platform requirements that differ from a non-Patina implementation. See [Patina Requirements](integrate/patina_dxe_core_requirements.md)
