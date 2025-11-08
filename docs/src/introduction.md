@@ -16,7 +16,7 @@ Patina is has a number of distinct parts and functionality.
 ```mermaid
 flowchart TD
 
- subgraph Components["Components (1..N)"]
+ subgraph Components["Components"]
     direction TB
         plugin2["Component1"]
         plugin2 -- produces -->Service2["Service1"]
@@ -24,11 +24,19 @@ flowchart TD
         pluginN -- produces -->ServiceN["Service2"]
         plugin3["Component3"]
   end
+  subgraph ffs["Flash File System EFI Images"]
+    direction TB
+        ffs2["UEFI Driver"]
+        ffs2 -- produces -->protocol2["UEFI protocol"]
+        ffsN["Edk2 Driver 2"] -- uses --> protocol2
+        ffsN -- produces -->protocolN["UEFI protocol2"]
+  end
     consumer_bin["Platform Patina DXE Core"] -- uses --> patina_core["patina_dxe_core"]
     consumer_bin -. optionally uses .-> plugin_crates["Other Crates"]
     patina_core -- uses --> internal_crates
     patina_core -. depends on .-> patina_sdk["patina (SDK crate)"]
     patina_core -- dispatches --> Components
+    patina_core -- dispatches --> ffs
     plugin2 -. depends on .-> patina_sdk
     plugin3 -. depends on .-> patina_sdk
     pluginN -. depends on .-> patina_sdk
